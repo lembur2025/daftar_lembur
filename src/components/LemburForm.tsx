@@ -218,43 +218,60 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
       </div>
 
       {/* Waktu Posko */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="mulai" className="text-sm font-semibold text-foreground">
-            Mulai Posko <span className="text-destructive">*</span>
-          </Label>
-          <div className="relative">
-            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              id="mulai"
-              type="time"
-              value={mulaiPosko}
-              onChange={(e) => setMulaiPosko(e.target.value)}
-              className="h-12 pl-10 bg-background border-input"
-            />
-          </div>
+      <div className="space-y-3">
+        <div className="bg-secondary/50 border border-primary/20 rounded-lg px-4 py-2.5 flex items-center gap-2">
+          <Clock className="h-4 w-4 text-primary" />
+          <p className="text-sm text-secondary-foreground">
+            <span className="font-semibold">Petunjuk:</span> Gunakan format <span className="font-bold text-primary">PUKUL</span> (contoh: 19:00), bukan JAM
+          </p>
         </div>
         
-        <div className="space-y-2">
-          <Label htmlFor="akhir" className="text-sm font-semibold text-foreground">
-            Akhir Posko <span className="text-destructive">*</span>
-          </Label>
-          <div className="relative">
-            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              id="akhir"
-              type="time"
-              value={akhirPosko}
-              onChange={(e) => setAkhirPosko(e.target.value)}
-              className="h-12 pl-10 bg-background border-input"
-            />
+        <div className="grid grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="mulai" className="text-sm font-semibold text-foreground">
+              Mulai Posko <span className="text-destructive">*</span>
+            </Label>
+            <div className="relative">
+              <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="mulai"
+                type="time"
+                value={mulaiPosko}
+                onChange={(e) => setMulaiPosko(e.target.value)}
+                className="h-12 pl-10 bg-background border-input"
+                placeholder="19:00"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">
+                cth: 19:00
+              </span>
+            </div>
           </div>
-        </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="akhir" className="text-sm font-semibold text-foreground">
+              Akhir Posko <span className="text-destructive">*</span>
+            </Label>
+            <div className="relative">
+              <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="akhir"
+                type="time"
+                value={akhirPosko}
+                onChange={(e) => setAkhirPosko(e.target.value)}
+                className="h-12 pl-10 bg-background border-input"
+                placeholder="00:00"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">
+                cth: 00:00
+              </span>
+            </div>
+          </div>
 
-        <div className="space-y-2">
-          <Label className="text-sm font-semibold text-foreground">Total Jam</Label>
-          <div className="h-12 px-4 flex items-center justify-center rounded-lg bg-secondary text-secondary-foreground font-bold text-lg">
-            {calculateTotalJam()} jam
+          <div className="space-y-2">
+            <Label className="text-sm font-semibold text-foreground">Total Jam</Label>
+            <div className="h-12 px-4 flex items-center justify-center rounded-lg bg-secondary text-secondary-foreground font-bold text-lg">
+              {calculateTotalJam()} jam
+            </div>
           </div>
         </div>
       </div>
