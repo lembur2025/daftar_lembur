@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarIcon, Clock, Upload, X, Loader2 } from "lucide-react";
-import { format } from "date-fns";
+import { format, parse, isValid } from "date-fns";
 import { id } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,12 +19,50 @@ interface LemburFormProps {
 const LemburForm = ({ onSuccess }: LemburFormProps) => {
   const [nama, setNama] = useState("");
   const [tanggal, setTanggal] = useState<Date>();
+  const [tanggalInput, setTanggalInput] = useState("");
   const [mulaiPosko, setMulaiPosko] = useState("");
   const [akhirPosko, setAkhirPosko] = useState("");
   const [perihal, setPerihal] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [photoPreview, setPhotoPreview] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleDateInputChange = (value: string) => {
+    // Allow only numbers and slashes
+    const cleaned = value.replace(/[^\d/]/g, '');
+    
+    // Auto-add slashes as user types
+    let formatted = cleaned;
+    if (cleaned.length >= 2 && !cleaned.includes('/')) {
+      formatted = cleaned.slice(0, 2) + '/' + cleaned.slice(2);
+    }
+    if (cleaned.replace(/\//g, '').length >= 4 && formatted.split('/').length < 3) {
+      const parts = formatted.split('/');
+      if (parts.length === 2 && parts[1].length >= 2) {
+        formatted = parts[0] + '/' + parts[1].slice(0, 2) + '/' + parts[1].slice(2);
+      }
+    }
+    
+    // Limit to DD/MM/YYYY format (10 chars max)
+    if (formatted.length <= 10) {
+      setTanggalInput(formatted);
+    }
+    
+    // Parse date if complete
+    if (formatted.length === 10) {
+      const parsed = parse(formatted, 'dd/MM/yyyy', new Date());
+      if (isValid(parsed)) {
+        setTanggal(parsed);
+      }
+    }
+  };
+
+  const handleCalendarSelect = (date: Date | undefined) => {
+    setTanggal(date);
+    if (date) {
+      setTanggalInput(format(date, 'dd/MM/yyyy'));
+    }
+  };
 
   const calculateTotalJam = () => {
     if (!mulaiPosko || !akhirPosko) return 0;
@@ -110,6 +148,7 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
       // Reset form
       setNama("");
       setTanggal(undefined);
+      setTanggalInput("");
       setMulaiPosko("");
       setAkhirPosko("");
       setPerihal("");
@@ -149,13 +188,11 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
         <div className="flex gap-3">
           <Input
             type="text"
-            value={tanggal ? format(tanggal, "dd MMMM yyyy", { locale: id }) : ""}
-            placeholder="Pilih atau ketik tanggal"
-            onChange={(e) => {
-              const parsed = new Date(e.target.value);
-              if (!isNaN(parsed.getTime())) setTanggal(parsed);
-            }}
-            className="h-12 flex-1 bg-background border-input"
+            value={tanggalInput}
+            placeholder="DD/MM/YYYY"
+            onChange={(e) => handleDateInputChange(e.target.value)}
+            className="h-12 flex-1 bg-background border-input font-mono"
+            maxLength={10}
           />
           <Popover>
             <PopoverTrigger asChild>
@@ -170,7 +207,7 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
               <Calendar
                 mode="single"
                 selected={tanggal}
-                onSelect={setTanggal}
+                onSelect={handleCalendarSelect}
                 initialFocus
                 locale={id}
                 className="pointer-events-auto"
