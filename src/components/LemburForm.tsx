@@ -1,0 +1,306 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon, Clock, Upload, X, Loader2 } from "lucide-react";
+import { format } from "date-fns";
+import { id } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface LemburFormProps {
+  onSuccess: () => void;
+}
+
+const LemburForm = ({ onSuccess }: LemburFormProps) => {
+  const [nama, setNama] = useState("");
+  const [tanggal, setTanggal] = useState<Date>();
+  const [mulaiPosko, setMulaiPosko] = useState("");
+  const [akhirPosko, setAkhirPosko] = useState("");
+  const [perihal, setPerihal] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoPreview, setPhotoPreview] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const calculateTotalJam = () => {
+    if (!mulaiPosko || !akhirPosko) return 0;
+    
+    const [startHour, startMin] = mulaiPosko.split(":").map(Number);
+    const [endHour, endMin] = akhirPosko.split(":").map(Number);
+    
+    let totalMinutes = (endHour * 60 + endMin) - (startHour * 60 + startMin);
+    if (totalMinutes < 0) totalMinutes += 24 * 60;
+    
+    return Math.round((totalMinutes / 60) * 100) / 100;
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length + photos.length > 5) {
+      toast.error("Maksimal 5 foto yang dapat diupload");
+      return;
+    }
+    
+    setPhotos([...photos, ...files]);
+    
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(prev => [...prev, reader.result as string]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removePhoto = (index: number) => {
+    setPhotos(photos.filter((_, i) => i !== index));
+    setPhotoPreview(photoPreview.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!nama || !tanggal || !mulaiPosko || !akhirPosko || !perihal) {
+      toast.error("Harap lengkapi semua field yang wajib diisi");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Upload photos to storage
+      const photoUrls: string[] = [];
+      
+      for (const photo of photos) {
+        const fileName = `${Date.now()}-${photo.name}`;
+        const { data, error: uploadError } = await supabase.storage
+          .from('posko-photos')
+          .upload(fileName, photo);
+        
+        if (uploadError) throw uploadError;
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('posko-photos')
+          .getPublicUrl(data.path);
+        
+        photoUrls.push(publicUrl);
+      }
+
+      // Insert record
+      const { error } = await supabase
+        .from('lembur_posko')
+        .insert({
+          nama,
+          tanggal_posko: format(tanggal, 'yyyy-MM-dd'),
+          mulai_posko: mulaiPosko,
+          akhir_posko: akhirPosko,
+          total_jam: calculateTotalJam(),
+          perihal,
+          foto_urls: photoUrls,
+        });
+
+      if (error) throw error;
+
+      toast.success("Data lembur berhasil disimpan!");
+      
+      // Reset form
+      setNama("");
+      setTanggal(undefined);
+      setMulaiPosko("");
+      setAkhirPosko("");
+      setPerihal("");
+      setPhotos([]);
+      setPhotoPreview([]);
+      
+      onSuccess();
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      toast.error("Gagal menyimpan data. Silakan coba lagi.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Nama */}
+      <div className="space-y-2">
+        <Label htmlFor="nama" className="text-sm font-semibold text-foreground">
+          Nama <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="nama"
+          value={nama}
+          onChange={(e) => setNama(e.target.value)}
+          placeholder="Masukkan nama lengkap"
+          className="h-12 bg-background border-input focus:border-primary transition-colors"
+        />
+      </div>
+
+      {/* Tanggal Posko */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold text-foreground">
+          Tanggal Posko <span className="text-destructive">*</span>
+        </Label>
+        <div className="flex gap-3">
+          <Input
+            type="text"
+            value={tanggal ? format(tanggal, "dd MMMM yyyy", { locale: id }) : ""}
+            placeholder="Pilih atau ketik tanggal"
+            onChange={(e) => {
+              const parsed = new Date(e.target.value);
+              if (!isNaN(parsed.getTime())) setTanggal(parsed);
+            }}
+            className="h-12 flex-1 bg-background border-input"
+          />
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-12 w-12 p-0 border-input hover:bg-secondary hover:border-primary transition-colors"
+              >
+                <CalendarIcon className="h-5 w-5 text-primary" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0 pointer-events-auto" align="end">
+              <Calendar
+                mode="single"
+                selected={tanggal}
+                onSelect={setTanggal}
+                initialFocus
+                locale={id}
+                className="pointer-events-auto"
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
+      </div>
+
+      {/* Waktu Posko */}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="mulai" className="text-sm font-semibold text-foreground">
+            Mulai Posko <span className="text-destructive">*</span>
+          </Label>
+          <div className="relative">
+            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              id="mulai"
+              type="time"
+              value={mulaiPosko}
+              onChange={(e) => setMulaiPosko(e.target.value)}
+              className="h-12 pl-10 bg-background border-input"
+            />
+          </div>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="akhir" className="text-sm font-semibold text-foreground">
+            Akhir Posko <span className="text-destructive">*</span>
+          </Label>
+          <div className="relative">
+            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              id="akhir"
+              type="time"
+              value={akhirPosko}
+              onChange={(e) => setAkhirPosko(e.target.value)}
+              className="h-12 pl-10 bg-background border-input"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-sm font-semibold text-foreground">Total Jam</Label>
+          <div className="h-12 px-4 flex items-center justify-center rounded-lg bg-secondary text-secondary-foreground font-bold text-lg">
+            {calculateTotalJam()} jam
+          </div>
+        </div>
+      </div>
+
+      {/* Upload Foto */}
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold text-foreground">
+          Upload Foto Posko (Maks. 5 foto)
+        </Label>
+        <div className="border-2 border-dashed border-input rounded-lg p-6 hover:border-primary transition-colors bg-muted/30">
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handlePhotoChange}
+            className="hidden"
+            id="photo-upload"
+          />
+          <label
+            htmlFor="photo-upload"
+            className="flex flex-col items-center cursor-pointer"
+          >
+            <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+            <span className="text-sm text-muted-foreground">
+              Klik untuk upload atau drag & drop foto
+            </span>
+          </label>
+        </div>
+        
+        {photoPreview.length > 0 && (
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-4">
+            {photoPreview.map((preview, index) => (
+              <div key={index} className="relative group aspect-square">
+                <img
+                  src={preview}
+                  alt={`Preview ${index + 1}`}
+                  className="w-full h-full object-cover rounded-lg shadow-card"
+                />
+                <button
+                  type="button"
+                  onClick={() => removePhoto(index)}
+                  className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Perihal */}
+      <div className="space-y-2">
+        <Label htmlFor="perihal" className="text-sm font-semibold text-foreground">
+          Perihal <span className="text-destructive">*</span>
+        </Label>
+        <Textarea
+          id="perihal"
+          value={perihal}
+          onChange={(e) => setPerihal(e.target.value)}
+          placeholder="Jelaskan kegiatan posko yang dilakukan..."
+          rows={4}
+          className="bg-background border-input resize-none focus:border-primary transition-colors"
+        />
+      </div>
+
+      {/* Submit Button */}
+      <Button
+        type="submit"
+        disabled={isSubmitting}
+        className="w-full h-14 text-lg font-semibold gradient-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-elevated"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            Menyimpan...
+          </>
+        ) : (
+          "Simpan Data Lembur"
+        )}
+      </Button>
+    </form>
+  );
+};
+
+export default LemburForm;
