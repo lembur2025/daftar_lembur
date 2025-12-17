@@ -1,12 +1,133 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState, useEffect } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FileText, Plus, Building2 } from "lucide-react";
+import LemburForm from "@/components/LemburForm";
+import LemburList from "@/components/LemburList";
+import { supabase } from "@/integrations/supabase/client";
+
+interface LemburRecord {
+  id: string;
+  nama: string;
+  tanggal_posko: string;
+  mulai_posko: string;
+  akhir_posko: string;
+  total_jam: number;
+  perihal: string;
+  foto_urls: string[];
+  created_at: string;
+}
 
 const Index = () => {
+  const [activeTab, setActiveTab] = useState("form");
+  const [lemburData, setLemburData] = useState<LemburRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    const { data, error } = await supabase
+      .from('lembur_posko')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    if (error) {
+      console.error("Error fetching data:", error);
+    } else {
+      setLemburData(data || []);
+    }
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleFormSuccess = () => {
+    fetchData();
+    setActiveTab("list");
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="gradient-hero text-primary-foreground">
+        <div className="container mx-auto px-4 py-8 md:py-12">
+          <div className="flex items-center justify-center gap-4 mb-4">
+            <div className="p-3 bg-primary-foreground/10 rounded-xl backdrop-blur-sm">
+              <Building2 className="h-8 w-8 md:h-10 md:w-10" />
+            </div>
+          </div>
+          <h1 className="text-2xl md:text-4xl font-bold text-center mb-2 animate-fade-in">
+            DAFTAR LEMBUR UPT OPJD MEDAN KOTA
+          </h1>
+          <p className="text-center text-primary-foreground/80 text-sm md:text-base max-w-2xl mx-auto animate-fade-in" style={{ animationDelay: "0.1s" }}>
+            Dinas Sumber Daya Air Bina Marga Bina Konstruksi Kota Medan
+          </p>
+        </div>
+        
+        {/* Wave decoration */}
+        <svg
+          className="w-full h-8 md:h-12"
+          viewBox="0 0 1200 30"
+          preserveAspectRatio="none"
+          fill="hsl(var(--background))"
+        >
+          <path d="M0,30 L0,15 Q300,0 600,15 Q900,30 1200,15 L1200,30 Z" />
+        </svg>
+      </header>
+
+      {/* Main Content */}
+      <main className="container mx-auto px-4 -mt-4 pb-12">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-3xl mx-auto">
+          <TabsList className="grid w-full grid-cols-2 mb-8 h-14 bg-card shadow-card rounded-xl p-1.5">
+            <TabsTrigger
+              value="form"
+              className="rounded-lg h-full text-base font-semibold data-[state=active]:gradient-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
+            >
+              <Plus className="h-5 w-5 mr-2" />
+              Input Lembur
+            </TabsTrigger>
+            <TabsTrigger
+              value="list"
+              className="rounded-lg h-full text-base font-semibold data-[state=active]:gradient-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all"
+            >
+              <FileText className="h-5 w-5 mr-2" />
+              Data Lembur
+              {lemburData.length > 0 && (
+                <span className="ml-2 bg-accent text-accent-foreground text-xs px-2 py-0.5 rounded-full">
+                  {lemburData.length}
+                </span>
+              )}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="form" className="animate-fade-in">
+            <div className="bg-card rounded-2xl shadow-elevated p-6 md:p-8">
+              <div className="mb-6">
+                <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">Form Input Lembur Posko</h2>
+                <p className="text-muted-foreground text-sm">Lengkapi data lembur di bawah ini</p>
+              </div>
+              <LemburForm onSuccess={handleFormSuccess} />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="list" className="animate-fade-in">
+            <div className="mb-6">
+              <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">Riwayat Data Lembur</h2>
+              <p className="text-muted-foreground text-sm">Daftar lembur yang sudah tercatat</p>
+            </div>
+            <LemburList data={lemburData} isLoading={isLoading} />
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-muted py-6 mt-auto">
+        <div className="container mx-auto px-4 text-center">
+          <p className="text-sm text-muted-foreground">
+            © 2024 UPT OPJD Medan Kota - Dinas Sumber Daya Air Bina Marga Bina Konstruksi
+          </p>
+        </div>
+      </footer>
     </div>
   );
 };
