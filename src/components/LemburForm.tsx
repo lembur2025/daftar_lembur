@@ -239,11 +239,7 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
                 value={mulaiPosko}
                 onChange={(e) => setMulaiPosko(e.target.value)}
                 className="h-12 pl-10 bg-background border-input"
-                placeholder="19:00"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">
-                cth: 19:00
-              </span>
             </div>
           </div>
           
@@ -259,11 +255,7 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
                 value={akhirPosko}
                 onChange={(e) => setAkhirPosko(e.target.value)}
                 className="h-12 pl-10 bg-background border-input"
-                placeholder="00:00"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">
-                cth: 00:00
-              </span>
             </div>
           </div>
 
