@@ -1,9 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, Plus, Building2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { FileText, Plus, Building2, LogOut, Loader2 } from "lucide-react";
 import LemburForm from "@/components/LemburForm";
 import LemburList from "@/components/LemburList";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 
 interface LemburRecord {
   id: string;
@@ -18,11 +22,21 @@ interface LemburRecord {
 }
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState("form");
   const [lemburData, setLemburData] = useState<LemburRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/auth', { replace: true });
+    }
+  }, [user, authLoading, navigate]);
+
   const fetchData = async () => {
+    if (!user) return;
+    
     setIsLoading(true);
     const { data, error } = await supabase
       .from('lembur_posko')
@@ -38,22 +52,56 @@ const Index = () => {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (user) {
+      fetchData();
+    }
+  }, [user]);
 
   const handleFormSuccess = () => {
     fetchData();
     setActiveTab("list");
   };
 
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success("Berhasil keluar");
+    navigate('/auth', { replace: true });
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="gradient-hero text-primary-foreground">
         <div className="container mx-auto px-4 py-8 md:py-12">
-          <div className="flex items-center justify-center gap-4 mb-4">
-            <div className="p-3 bg-primary-foreground/10 rounded-xl backdrop-blur-sm">
-              <Building2 className="h-8 w-8 md:h-10 md:w-10" />
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex-1" />
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-primary-foreground/10 rounded-xl backdrop-blur-sm">
+                <Building2 className="h-8 w-8 md:h-10 md:w-10" />
+              </div>
+            </div>
+            <div className="flex-1 flex justify-end">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                className="text-primary-foreground hover:bg-primary-foreground/10"
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Keluar
+              </Button>
             </div>
           </div>
           <h1 className="text-2xl md:text-4xl font-bold text-center mb-2 animate-fade-in">
