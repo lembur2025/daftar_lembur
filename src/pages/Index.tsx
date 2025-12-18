@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { FileText, Plus, Building2, LogOut, Loader2 } from "lucide-react";
 import LemburForm from "@/components/LemburForm";
 import LemburList from "@/components/LemburList";
+import PrintRecap from "@/components/PrintRecap";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -41,7 +42,7 @@ const Index = () => {
     const { data, error } = await supabase
       .from('lembur_posko')
       .select('*')
-      .order('created_at', { ascending: false });
+      .order('tanggal_posko', { ascending: false });
     
     if (error) {
       console.error("Error fetching data:", error);
@@ -159,11 +160,14 @@ const Index = () => {
           </TabsContent>
 
           <TabsContent value="list" className="animate-fade-in">
-            <div className="mb-6">
-              <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">Riwayat Data Lembur</h2>
-              <p className="text-muted-foreground text-sm">Daftar lembur yang sudah tercatat</p>
+            <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">Riwayat Data Lembur</h2>
+                <p className="text-muted-foreground text-sm">Daftar lembur yang sudah tercatat</p>
+              </div>
+              <PrintRecap data={lemburData} />
             </div>
-            <LemburList data={lemburData} isLoading={isLoading} />
+            <LemburList data={lemburData} isLoading={isLoading} onDataChange={fetchData} />
           </TabsContent>
         </Tabs>
       </main>
