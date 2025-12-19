@@ -86,7 +86,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const displayPhotos = allPhotos.slice(0, 4);
 
       const photoHtml = displayPhotos.map(url => 
-        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; display: inline-block; margin: 1mm;" />`
+        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; margin: 1mm;" />`
       ).join('');
 
       // Collect all names for this date, each on new line
@@ -105,7 +105,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
             ${namesHtml}
           </td>
           <td style="width: 90mm; padding: 2mm 10mm; vertical-align: middle; ${borderBottom} text-align: center;">
-            <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
+            <div style="display: grid; grid-template-columns: repeat(2, 34mm); gap: 2mm; justify-content: center;">
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
