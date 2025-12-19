@@ -86,7 +86,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const displayPhotos = allPhotos.slice(0, 4);
 
       const photoHtml = displayPhotos.map(url => 
-        `<img src="${url}" style="width: 32mm; height: 32mm; object-fit: cover; margin: 0.5mm;" />`
+        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover;" />`
       ).join('');
 
       // Collect all names for this date, each on new line
@@ -104,8 +104,8 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           <td style="width: 46mm; padding: 1mm 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             ${namesHtml}
           </td>
-          <td style="width: 68mm; padding: 1mm; vertical-align: top; ${borderBottom} text-align: center;">
-            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1mm;">
+          <td style="width: 70mm; padding: 0; vertical-align: middle; ${borderBottom} text-align: center;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
@@ -189,7 +189,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           
           .col-hari { width: 12mm; }
           .col-nama { width: 46mm; }
-          .col-foto { width: 68mm; }
+          .col-foto { width: 70mm; }
           .col-perihal { width: 62mm; }
           
           @media print {
