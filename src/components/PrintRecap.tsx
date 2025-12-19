@@ -104,7 +104,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           <td style="width: 46mm; padding: 1mm 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             ${namesHtml}
           </td>
-          <td style="width: 70mm; padding: 0; vertical-align: middle; ${borderBottom} text-align: center;">
+          <td style="width: 90mm; padding: 2mm 10mm; vertical-align: middle; ${borderBottom} text-align: center;">
             <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center;">
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
@@ -189,8 +189,8 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           
           .col-hari { width: 12mm; }
           .col-nama { width: 46mm; }
-          .col-foto { width: 70mm; }
-          .col-perihal { width: 62mm; }
+          .col-foto { width: 90mm; }
+          .col-perihal { width: 52mm; }
           
           @media print {
             body {
