@@ -73,36 +73,47 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const dateStr = format(date, 'dd/MM/yyyy');
       const isLastDate = dateIndex === sortedDates.length - 1;
 
-      records.forEach((record, recordIndex) => {
-        const isFirstInGroup = recordIndex === 0;
-        const isLastInGroup = recordIndex === records.length - 1;
-        const borderBottom = isLastInGroup && !isLastDate ? 'border-bottom: 1px solid #000;' : '';
-        
-        // Get up to 2 photos
-        const photos = record.foto_urls?.slice(0, 2) || [];
-        const photoHtml = photos.map(url => 
-          `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; margin: 1mm;" />`
-        ).join('');
+      // Get unique perihals for this date
+      const uniquePerihals = [...new Set(records.map(r => r.perihal))];
+      const perihalText = uniquePerihals.join('; ');
 
-        tableRows += `
-          <tr>
-            <td style="width: 12mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
-              ${isFirstInGroup ? `<div style="font-size: 8pt;">${dayName}<br/>${dateStr}</div>` : ''}
-            </td>
-            <td style="width: 46mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
-              <div style="font-size: 8pt;">${record.nama}</div>
-            </td>
-            <td style="width: 72mm; padding: 2mm; vertical-align: top; ${borderBottom} text-align: center;">
-              <div style="display: flex; justify-content: center; gap: 2mm;">
-                ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
-              </div>
-            </td>
-            <td style="width: 62mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
-              <div style="font-size: 8pt;">${record.perihal}</div>
-            </td>
-          </tr>
-        `;
+      // Collect all photos from all records for this date (max 2 per record, max 4 total)
+      const allPhotos: string[] = [];
+      records.forEach(record => {
+        const photos = record.foto_urls?.slice(0, 2) || [];
+        allPhotos.push(...photos);
       });
+      const displayPhotos = allPhotos.slice(0, 4);
+
+      const photoHtml = displayPhotos.map(url => 
+        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; margin: 1mm;" />`
+      ).join('');
+
+      // Collect all names for this date, each on new line
+      const namesHtml = records.map(record => 
+        `<div style="font-size: 8pt; margin-bottom: 1mm;">${record.nama}</div>`
+      ).join('');
+
+      const borderBottom = !isLastDate ? 'border-bottom: 1px solid #000;' : '';
+
+      tableRows += `
+        <tr>
+          <td style="width: 12mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+            <div style="font-size: 8pt;">${dayName}<br/>${dateStr}</div>
+          </td>
+          <td style="width: 46mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+            ${namesHtml}
+          </td>
+          <td style="width: 72mm; padding: 2mm; vertical-align: top; ${borderBottom} text-align: center;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm;">
+              ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
+            </div>
+          </td>
+          <td style="width: 62mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+            <div style="font-size: 8pt;">${perihalText}</div>
+          </td>
+        </tr>
+      `;
     });
 
     const monthTitle = selectedMonth 
