@@ -86,7 +86,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const displayPhotos = allPhotos.slice(0, 4);
 
       const photoHtml = displayPhotos.map(url => 
-        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; margin: 1mm;" />`
+        `<img src="${url}" style="width: 32mm; height: 32mm; object-fit: cover; margin: 0.5mm;" />`
       ).join('');
 
       // Collect all names for this date, each on new line
@@ -101,15 +101,15 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           <td style="width: 12mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             <div style="font-size: 8pt;">${dayName}<br/>${dateStr}</div>
           </td>
-          <td style="width: 46mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="width: 46mm; padding: 1mm 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             ${namesHtml}
           </td>
-          <td style="width: 72mm; padding: 2mm; vertical-align: top; ${borderBottom} text-align: center;">
-            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm;">
+          <td style="width: 68mm; padding: 1mm; vertical-align: top; ${borderBottom} text-align: center;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1mm;">
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
-          <td style="width: 62mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="width: 62mm; padding: 1mm 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             <div style="font-size: 8pt;">${perihalText}</div>
           </td>
         </tr>
@@ -189,7 +189,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           
           .col-hari { width: 12mm; }
           .col-nama { width: 46mm; }
-          .col-foto { width: 72mm; }
+          .col-foto { width: 68mm; }
           .col-perihal { width: 62mm; }
           
           @media print {
