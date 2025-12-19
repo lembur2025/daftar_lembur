@@ -86,7 +86,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const displayPhotos = allPhotos.slice(0, 4);
 
       const photoHtml = displayPhotos.map(url => 
-        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover;" />`
+        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; display: inline-block; margin: 1mm;" />`
       ).join('');
 
       // Collect all names for this date, each on new line
