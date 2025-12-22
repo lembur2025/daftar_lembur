@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Clock, Upload, X, Loader2 } from "lucide-react";
+import { CalendarIcon, Clock, Upload, X, Loader2, Clipboard } from "lucide-react";
 import { format, parse, isValid } from "date-fns";
 import { id } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -76,14 +76,13 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
     return Math.round((totalMinutes / 60) * 100) / 100;
   };
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+  const addPhotos = useCallback((files: File[]) => {
     if (files.length + photos.length > 5) {
       toast.error("Maksimal 5 foto yang dapat diupload");
       return;
     }
     
-    setPhotos([...photos, ...files]);
+    setPhotos(prev => [...prev, ...files]);
     
     files.forEach(file => {
       const reader = new FileReader();
@@ -92,7 +91,43 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
       };
       reader.readAsDataURL(file);
     });
+  }, [photos.length]);
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    addPhotos(files);
   };
+
+  const handlePaste = useCallback(async (e: ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+
+    const imageFiles: File[] = [];
+    
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          imageFiles.push(file);
+        }
+      }
+    }
+
+    if (imageFiles.length > 0) {
+      e.preventDefault();
+      addPhotos(imageFiles);
+      toast.success(`${imageFiles.length} foto berhasil di-paste`);
+    }
+  }, [addPhotos]);
+
+  // Listen for paste events
+  useEffect(() => {
+    document.addEventListener('paste', handlePaste);
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, [handlePaste]);
 
   const removePhoto = (index: number) => {
     setPhotos(photos.filter((_, i) => i !== index));
@@ -292,7 +327,10 @@ const LemburForm = ({ onSuccess }: LemburFormProps) => {
             </span>
           </label>
         </div>
-        
+        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg px-3 py-2">
+          <Clipboard className="h-4 w-4" />
+          <span>Tip: Tekan <kbd className="px-1.5 py-0.5 bg-background rounded border text-foreground font-mono">Ctrl+V</kbd> untuk paste foto dari clipboard</span>
+        </div>
         {photoPreview.length > 0 && (
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-4">
             {photoPreview.map((preview, index) => (
