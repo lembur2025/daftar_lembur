@@ -89,9 +89,9 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
         `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; margin: 1mm;" />`
       ).join('');
 
-      // Collect all names for this date, each on new line
-      const namesHtml = records.map(record => 
-        `<div style="font-size: 8pt; margin-bottom: 1mm;">${record.nama}</div>`
+      // Collect all names for this date, each on new line with numbering
+      const namesHtml = records.map((record, index) => 
+        `<div style="font-size: 8pt; margin-bottom: 1mm;">${index + 1}. ${record.nama}</div>`
       ).join('');
 
       const borderBottom = !isLastDate ? 'border-bottom: 1px solid #000;' : '';
