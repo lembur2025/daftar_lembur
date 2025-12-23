@@ -86,30 +86,30 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const displayPhotos = allPhotos.slice(0, 4);
 
       const photoHtml = displayPhotos.map(url => 
-        `<img src="${url}" style="width: 34mm; height: 34mm; object-fit: cover; margin: 1mm;" />`
+        `<img src="${url}" style="width: 32mm; height: 32mm; object-fit: cover; margin: 0.5mm;" />`
       ).join('');
 
-      // Collect all names for this date, each on new line with numbering
+      // Collect all names for this date, each on new line with numbering (smaller font)
       const namesHtml = records.map((record, index) => 
-        `<div style="font-size: 8pt; margin-bottom: 1mm;">${index + 1}. ${record.nama}</div>`
+        `<div style="font-size: 7pt; margin-bottom: 0.5mm;">${index + 1}. ${record.nama}</div>`
       ).join('');
 
       const borderBottom = !isLastDate ? 'border-bottom: 1px solid #000;' : '';
 
       tableRows += `
         <tr>
-          <td style="width: 12mm; padding: 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="width: 12mm; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             <div style="font-size: 8pt;">${dayName}<br/>${dateStr}</div>
           </td>
-          <td style="width: 46mm; padding: 1mm 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="width: 56mm; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             ${namesHtml}
           </td>
-          <td style="width: 90mm; padding: 2mm 10mm; vertical-align: middle; ${borderBottom} text-align: center;">
-            <div style="display: grid; grid-template-columns: repeat(2, 34mm); gap: 2mm; justify-content: center;">
+          <td style="width: 70mm; padding: 1mm; vertical-align: middle; ${borderBottom} text-align: center;">
+            <div style="display: grid; grid-template-columns: repeat(2, 33mm); gap: 1mm; justify-content: center;">
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
-          <td style="width: 62mm; padding: 1mm 2mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="width: 72mm; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             <div style="font-size: 8pt;">${perihalText}</div>
           </td>
         </tr>
@@ -188,9 +188,9 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           }
           
           .col-hari { width: 12mm; }
-          .col-nama { width: 46mm; }
-          .col-foto { width: 90mm; }
-          .col-perihal { width: 52mm; }
+          .col-nama { width: 56mm; }
+          .col-foto { width: 70mm; }
+          .col-perihal { width: 72mm; }
           
           @media print {
             body {
