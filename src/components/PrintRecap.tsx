@@ -65,12 +65,19 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
     const groupedData = groupByDate(filteredData);
     const sortedDates = Object.keys(groupedData).sort();
 
+    // Helper function to convert to Title Case
+    const toTitleCase = (str: string) => {
+      return str.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+    };
+
     let tableRows = '';
     sortedDates.forEach((dateKey, dateIndex) => {
       const records = groupedData[dateKey];
       const date = parseISO(dateKey);
       const dayName = format(date, 'EEEE', { locale: id });
-      const dateStr = format(date, 'dd/MM/yyyy');
+      const tanggal = format(date, 'dd');
+      const bulan = format(date, 'MMMM', { locale: id });
+      const tahun = format(date, 'yyyy');
       const isLastDate = dateIndex === sortedDates.length - 1;
 
       // Get unique perihals for this date
@@ -89,19 +96,19 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
         `<img src="${url}" style="width: 32mm; height: 32mm; object-fit: cover; margin: 0.5mm;" />`
       ).join('');
 
-      // Collect all names for this date, each on new line with numbering (smaller font)
+      // Collect all names for this date, each on new line with numbering (Title Case, smaller font)
       const namesHtml = records.map((record, index) => 
-        `<div style="font-size: 7pt; margin-bottom: 0.5mm;">${index + 1}. ${record.nama}</div>`
+        `<div style="font-size: 7pt; margin-bottom: 0.5mm; white-space: nowrap;">${index + 1}. ${toTitleCase(record.nama)}</div>`
       ).join('');
 
       const borderBottom = !isLastDate ? 'border-bottom: 1px solid #000;' : '';
 
       tableRows += `
         <tr>
-          <td style="width: 12mm; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
-            <div style="font-size: 8pt;">${dayName}<br/>${dateStr}</div>
+          <td style="width: 10mm; padding: 1mm; vertical-align: top; ${borderBottom} text-align: center;">
+            <div style="font-size: 6pt; line-height: 1.3;">${dayName}<br/>${tanggal}<br/>${bulan}<br/>${tahun}</div>
           </td>
-          <td style="width: 56mm; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="padding: 1mm; vertical-align: top; ${borderBottom} white-space: nowrap;">
             ${namesHtml}
           </td>
           <td style="width: 70mm; padding: 1mm; vertical-align: middle; ${borderBottom} text-align: center;">
@@ -109,7 +116,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
-          <td style="width: 72mm; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             <div style="font-size: 8pt;">${perihalText}</div>
           </td>
         </tr>
@@ -187,10 +194,10 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
             font-size: 8pt;
           }
           
-          .col-hari { width: 12mm; }
-          .col-nama { width: 56mm; }
+          .col-hari { width: 10mm; }
+          .col-nama { width: auto; white-space: nowrap; }
           .col-foto { width: 70mm; }
-          .col-perihal { width: 72mm; }
+          .col-perihal { width: auto; }
           
           @media print {
             body {
