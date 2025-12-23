@@ -108,7 +108,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           <td style="width: 10mm; padding: 1mm; vertical-align: top; ${borderBottom} text-align: center;">
             <div style="font-size: 6pt; line-height: 1.3;">${dayName}<br/>${tanggal}<br/>${bulan}<br/>${tahun}</div>
           </td>
-          <td style="padding: 1mm; vertical-align: top; ${borderBottom} white-space: nowrap;">
+          <td style="width: 1%; padding: 1mm; vertical-align: top; ${borderBottom} white-space: nowrap;">
             ${namesHtml}
           </td>
           <td style="width: 70mm; padding: 1mm; vertical-align: middle; ${borderBottom} text-align: center;">
@@ -116,7 +116,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
-          <td style="padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+          <td style="width: 100%; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
             <div style="font-size: 8pt;">${perihalText}</div>
           </td>
         </tr>
