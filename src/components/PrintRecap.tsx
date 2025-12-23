@@ -137,7 +137,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           
           @page {
             size: 216mm 330mm;
-            margin: 15mm 15mm 15mm 15mm;
+            margin: 15mm 8mm 15mm 8mm;
           }
           
           * {
