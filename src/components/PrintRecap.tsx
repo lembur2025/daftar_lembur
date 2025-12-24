@@ -93,7 +93,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const displayPhotos = allPhotos.slice(0, 4);
 
       const photoHtml = displayPhotos.map(url => 
-        `<img src="${url}" style="width: 32mm; height: 32mm; object-fit: cover; margin: 0.5mm;" />`
+        `<img src="${url}" style="width: 24mm; height: 24mm; object-fit: cover; margin: 0.5mm;" />`
       ).join('');
 
       // Collect all names for this date, each on new line with numbering (Title Case, smaller font)
@@ -111,8 +111,8 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           <td style="width: 1%; padding: 1mm; vertical-align: top; ${borderBottom} white-space: nowrap;">
             ${namesHtml}
           </td>
-          <td style="width: 70mm; padding: 1mm; vertical-align: middle; ${borderBottom} text-align: center;">
-            <div style="display: grid; grid-template-columns: repeat(2, 33mm); gap: 1mm; justify-content: center;">
+          <td style="width: 52mm; padding: 1mm; vertical-align: middle; ${borderBottom} text-align: center;">
+            <div style="display: grid; grid-template-columns: repeat(2, 25mm); gap: 1mm; justify-content: center;">
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
@@ -196,7 +196,7 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
           
           .col-hari { width: 10mm; }
           .col-nama { width: auto; white-space: nowrap; }
-          .col-foto { width: 70mm; }
+          .col-foto { width: 52mm; }
           .col-perihal { width: auto; }
           
           @media print {
