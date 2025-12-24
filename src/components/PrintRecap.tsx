@@ -80,9 +80,11 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
       const tahun = format(date, 'yyyy');
       const isLastDate = dateIndex === sortedDates.length - 1;
 
-      // Get unique perihals for this date
+      // Get unique perihals for this date with numbering
       const uniquePerihals = [...new Set(records.map(r => r.perihal))];
-      const perihalText = uniquePerihals.join('; ');
+      const perihalText = uniquePerihals.map((perihal, index) => 
+        `${index + 1}. ${perihal}`
+      ).join('<br/>');
 
       // Collect all photos from all records for this date (max 2 per record, max 4 total)
       const allPhotos: string[] = [];
@@ -116,8 +118,8 @@ const PrintRecap = ({ data }: PrintRecapProps) => {
               ${photoHtml || '<span style="font-size: 8pt; color: #666;">-</span>'}
             </div>
           </td>
-          <td style="width: 100%; padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
-            <div style="font-size: 8pt;">${perihalText}</div>
+          <td style="padding: 1mm; vertical-align: top; ${borderBottom} word-wrap: break-word;">
+            <div style="font-size: 8pt; text-align: left;">${perihalText}</div>
           </td>
         </tr>
       `;
